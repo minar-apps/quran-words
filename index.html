@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Quran Words">
+<meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Quran Words</title>
+<style>
+@font-face{font-family:"Amiri Quran";src:url(fonts/AmiriQuran.woff2) format("woff2");font-display:swap}
+:root{--bg:#f2f2f7;--card:#fff;--text:#111;--sub:#6b6b70;--line:rgba(60,60,67,.14);--accent:#0b6e4f;--accent-soft:rgba(11,110,79,.1);--gold:#b8860b;--warn:#c2410c;--warn-soft:rgba(194,65,12,.1);--bad:#d70015;--fill:rgba(118,118,128,.12);--r:14px;--as:1}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--card:#1c1c1e;--text:#f2f2f7;--sub:#98989f;--line:rgba(84,84,88,.5);--accent:#34c38f;--accent-soft:rgba(52,195,143,.14);--gold:#e0b44c;--warn:#fb923c;--warn-soft:rgba(251,146,60,.14);--bad:#ff6961;--fill:rgba(118,118,128,.24)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",system-ui,sans-serif}
+body{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+input,select{font:inherit;font-size:16px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);padding:calc(env(safe-area-inset-top) + 8px) 0 10px}
+.hrow{display:flex;align-items:center;gap:8px;min-height:40px}
+.hrow .sp{flex:1}
+.back{color:var(--accent);display:flex;align-items:center;gap:2px;margin-left:-6px;padding:6px}
+.back svg{width:22px;height:22px}
+.icon{color:var(--accent);padding:6px}.icon svg{width:24px;height:24px;display:block}
+h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:2px 0 8px}
+.hsub{color:var(--sub);font-size:14px;margin:-6px 0 8px}
+.search{display:flex;align-items:center;gap:8px;background:var(--fill);border-radius:11px;padding:8px 10px}
+.search svg{width:17px;height:17px;color:var(--sub);flex:none}
+.search input{flex:1;border:0;background:none;outline:none;color:var(--text);padding:0;min-width:0}
+.seg{display:flex;background:var(--fill);border-radius:9px;padding:2px;margin:10px 0 0}
+.seg button{flex:1;padding:6px 4px;border-radius:7px;font-size:14px;font-weight:500}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sec{color:var(--sub);font-size:13px;text-transform:uppercase;letter-spacing:.04em;margin:18px 4px 6px}
+.list{background:var(--card);border-radius:var(--r);overflow:hidden}
+.row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;position:relative}
+.row+.row::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--line)}
+.row .t{flex:1;min-width:0}
+.row .q{font-weight:500}
+.row .s{color:var(--sub);font-size:14px;margin-top:1px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .n{width:30px;height:30px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:600;display:flex;align-items:center;justify-content:center;flex:none}
+.row .a{font-family:"Amiri Quran","Geeza Pro",serif;font-size:22px;direction:rtl;flex:none}
+.row .c{color:var(--sub);font-size:13px;flex:none;text-align:right}
+.chev{color:var(--sub);opacity:.5;flex:none}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:20px;background:var(--fill);color:var(--sub);vertical-align:middle}
+.pill.draft{background:var(--warn-soft);color:var(--warn)}
+.pill.ok{background:var(--accent-soft);color:var(--accent)}
+.card{background:var(--card);border-radius:var(--r);padding:16px;margin:12px 0}
+.card h2{font-size:21px;line-height:1.25;margin:0 0 8px}
+.card h3{font-size:17px;margin:14px 0 6px}
+.lbl{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin:0 0 6px}
+.ar{font-family:"Amiri Quran","Geeza Pro","Noto Naskh Arabic",serif;direction:rtl}
+.ur{font-family:"Noto Nastaliq Urdu","Geeza Pro",serif;direction:rtl;line-height:2}
+.muted{color:var(--sub);font-size:14px}
+.prose p{margin:0 0 10px}.prose p:last-child{margin-bottom:0}
+.prose ul{margin:0 0 10px;padding-left:20px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+table.t td,table.t th{border-bottom:.5px solid var(--line);padding:6px 4px;text-align:left;vertical-align:top}
+table.t th{color:var(--sub);font-weight:600}
+.btn{text-decoration:none;background:var(--card);border-radius:11px;padding:10px 14px;font-weight:600;font-size:15px;color:var(--accent);display:inline-flex;align-items:center;gap:6px}
+.btn.primary{background:var(--accent);color:#fff}
+.btn.full{width:100%;justify-content:center}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:var(--sub);min-width:70px}
+.tabs button svg{width:25px;height:25px}
+.tabs button.on{color:var(--accent)}
+.empty{text-align:center;color:var(--sub);padding:40px 20px}
+/* reader */
+.verse{background:var(--card);border-radius:var(--r);padding:12px 12px 14px;margin:10px 0;scroll-margin-top:90px}
+.verse.hl{box-shadow:0 0 0 2px var(--accent)}
+.vnum{display:flex;justify-content:space-between;align-items:center;color:var(--sub);font-size:13px;margin-bottom:6px}
+.vnum b{color:var(--accent);font-weight:600}
+.words{display:flex;flex-wrap:wrap;direction:rtl;gap:4px 2px}
+.w{display:flex;flex-direction:column;align-items:center;padding:4px 6px;border-radius:10px;max-width:100%;text-align:center}
+.w:active,.w.sel{background:var(--accent-soft)}
+.w .wa{font-family:"Amiri Quran","Geeza Pro",serif;font-size:calc(27px * var(--as));line-height:2.15}
+.w .wt{font-size:11.5px;color:var(--sub);direction:ltr;font-style:italic;line-height:1.2}
+.w .we{font-size:12.5px;direction:ltr;line-height:1.25;max-width:110px}
+.w .wu{font-family:"Noto Nastaliq Urdu","Geeza Pro",serif;font-size:13px;line-height:1.9;color:var(--sub)}
+.vtr{font-size:15px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--line)}
+.bism{text-align:center;font-size:calc(26px * var(--as));margin:14px 0 4px}
+.more{display:block;margin:16px auto;color:var(--accent);font-weight:600}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:20;display:none}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--bg);border-radius:16px 16px 0 0;max-height:86vh;overflow:auto;padding:8px 16px calc(20px + env(safe-area-inset-bottom));transform:translateY(105%);transition:transform .25s ease;max-width:720px;margin:0 auto}
+.sheet.open{transform:none}.scrim.open{display:block}
+.grab{width:36px;height:5px;border-radius:3px;background:var(--fill);margin:4px auto 10px}
+.big{font-size:44px;line-height:2;text-align:center;margin-top:6px}
+.segs{display:flex;flex-direction:column;gap:8px}
+.sg{display:flex;gap:10px;align-items:flex-start}
+.sg .ar{font-size:26px;min-width:52px;text-align:center;background:var(--fill);border-radius:10px;padding:0 6px;line-height:1.6}
+.sg .k{font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.plain{font-size:17px;background:var(--accent-soft);border-radius:12px;padding:10px 12px;margin:10px 0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{background:var(--fill);border-radius:20px;padding:4px 10px;font-size:13px}
+.occ{display:block;width:100%;text-align:left;padding:12px 14px;position:relative}
+.occ+.occ::before{content:"";position:absolute;top:0;left:14px;right:0;border-top:.5px solid var(--line)}
+.occ .ar{font-size:21px;line-height:1.9;text-align:right}
+.occ mark{background:rgba(234,179,8,.35);color:inherit;border-radius:4px}
+/* cards */
+.flash{min-height:44vh;padding-bottom:16px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;cursor:pointer}
+.flash .ar{font-size:52px;line-height:1.7}
+.grade{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
+.grade button{border-radius:12px;padding:12px 4px;font-weight:600;background:var(--card)}
+.grade .g0{color:var(--bad)}.grade .g1{color:var(--gold)}.grade .g2{color:var(--accent)}
+.opts{display:flex;flex-direction:column;gap:8px;margin:12px 0}
+.opts button{background:var(--card);border-radius:12px;padding:12px 14px;text-align:left}
+.opts button.right{background:var(--accent);color:#fff}.opts button.wrong{background:var(--bad);color:#fff}
+.bar{height:5px;border-radius:3px;background:var(--fill);overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tog{display:flex;align-items:center;justify-content:space-between;padding:11px 14px;gap:12px}
+.tog+.tog{border-top:.5px solid var(--line)}
+.tog input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet"></div>
+<nav class="tabs" id="tabs">
+  <button data-t="read"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.5 5-2 8.5-1.5V5C17 4.5 14 5 12 6.5zM12 6.5v13"/></svg>Read</button>
+  <button data-t="words"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="5" r="2.2"/><circle cx="5.5" cy="17" r="2.2"/><circle cx="12" cy="18.5" r="2.2"/><circle cx="18.5" cy="17" r="2.2"/><path d="M12 7.2v9M11 6.8 6.4 15M13 6.8l4.6 8.2"/></svg>Roots</button>
+  <button data-t="grammar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5h11l5 5v9z"/><path d="M8 10h6M8 14h8"/></svg>Grammar</button>
+  <button data-t="cards"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="14" height="14" rx="2"/><path d="M7 3h12a2 2 0 0 1 2 2v12"/></svg>Cards</button>
+</nav>
+<script>
+"use strict";
+/* ---------- utilities ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const CHEV = '<svg class="chev" width="8" height="13" viewBox="0 0 8 13"><path d="M1 1l5.5 5.5L1 12" stroke="currentColor" stroke-width="2" fill="none"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M15 5l-7 7 7 7"/></svg>';
+const GEAR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>';
+const SEARCH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+const store = {get(k, d) { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+let SET = Object.assign({en: true, ur: false, tl: true, tr: true, kr: true, size: 1}, store.get("qw-set", {}));
+const saveSet = () => { store.set("qw-set", SET); document.documentElement.style.setProperty("--as", SET.size); };
+saveSet();
+const rich = t => esc(t).replace(/&lt;(\/?[ib])&gt;/g, "<$1>").replace(/&lt;[ib]\/&gt;/g, "");
+function trHTML(t) { const [main, ...fn] = String(t || "").split(/\s*Footnotes?:\s*/); return rich(main) + (fn.length ? `<div class="muted" style="margin-top:6px"><b>Footnote:</b> ${rich(fn.join(" "))}</div>` : ""); }
+const plainTr = t => String(t || "").split(/\s*Footnotes?:/)[0].replace(/<[^>]*>/g, "");
+const fmt = n => n.toLocaleString("en");
+const stripAr = s => s.normalize("NFC").replace(/[ً-ٰٟۖ-ۭـٓ-ٕ]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[ؤ]/g, "و").replace(/[ئ]/g, "ي").replace(/\s+/g, "");
+const skel = s => latin(String(s).replace(/^\s*(al|a[a-z])[-\s]/i, "")).replace(/[aeiou]/g, "").replace(/(.)\1+/g, "$1").replace(/h$/, ""); // spelling-tolerant: Yasin = Yaseen, Baqarah = Al-Baqara
+const latin = s => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]/g, "");
+
+/* ---------- data ---------- */
+let IDX, OCC, EX; const SUR = {};
+const getJSON = u => fetch(u).then(r => { if (!r.ok) throw new Error(u); return r.json(); });
+const idx = async () => IDX || (IDX = await getJSON("data/index.json"));
+const occ = async () => OCC || (OCC = await getJSON("data/occ.json"));
+const examples = async () => EX || (EX = await getJSON("data/examples.json"));
+const sur = n => SUR[n] || (SUR[n] = getJSON("data/s/" + n + ".json").catch(e => { delete SUR[n]; throw e; }));
+const ahm = (s, v) => (s === 1 || s === 9) ? v : v + 1;           // Ahmadiyya numbering counts Bismillah as verse 1
+const ref = (s, v) => `${s}:${v}` + ((s === 1 || s === 9) ? "" : ` [${ahm(s, v)}]`);
+function juzOf(s, v) { let j = 1; IDX.juz.forEach((k, i) => { const [a, b] = k.split(":").map(Number); if (s > a || (s === a && v >= b)) j = i + 1; }); return j; }
+const decode = n => [Math.floor(n / 1e6), Math.floor(n / 1e3) % 1e3, n % 1e3];
+async function wordAt(s, v, w) { const d = await sur(s); return d.v[v - 1][2][w - 1]; }
+
+/* ---------- grammar in plain English ---------- */
+const POS = {N:"noun",PN:"proper noun (name)",ADJ:"adjective",V:"verb",PRON:"pronoun",DEM:"demonstrative (this / that)",REL:"relative pronoun (who / which)",T:"time adverb",LOC:"place adverb",P:"preposition",CONJ:"conjunction (and / or)",SUB:"subordinating particle (that / what)",ACC:"particle of the inna family (indeed / that)",NEG:"negative particle (not)",EMPH:"emphatic lām (surely)",IMPV:"lām of command (let…)",PRP:"lām of purpose (in order to)",CAUS:"particle of cause (so that)",AMD:"amending particle (but / rather)",ANS:"answer particle (yes / no)",AVR:"particle of rebuke (nay! / no indeed!)",CERT:"particle of certainty – qad (indeed / already)",CIRC:"circumstantial particle (while)",COM:"comitative particle (with)",COND:"conditional particle (if / whoever)",EQ:"particle of equality (whether)",EXH:"particle of urging (why not…?)",EXL:"explanation particle (that is)",EXP:"exceptive particle (except)",FUT:"future particle (will)",INC:"inceptive particle (behold / indeed)",INT:"particle of interpretation (namely)",INTG:"question word",PREV:"preventive particle",PRO:"particle of prohibition (do not)",REM:"resumption particle (then / so)",RES:"particle of restriction (only)",RET:"retraction particle (rather)",RSLT:"particle of result (then)",SUP:"extra (supplemental) particle",SUR:"particle of surprise (lo! / then suddenly)",VOC:"vocative particle (O!)",INL:"Quranic initials (disjointed letters)",DET:"definite article (the)",IMPN:"verbal noun of command"};
+const PFX = {"w:CONJ+":["wa","and","conjunction"],"w:REM+":["wa","and / then","resumption"],"w:CIRC+":["wa","while","circumstantial"],"w:SUP+":["wa","and (extra emphasis)","supplemental"],"w:P+":["wa","by (oath)","oath preposition"],"w:COM+":["wa","along with","comitative"],"f:CONJ+":["fa","and so","conjunction"],"f:REM+":["fa","then / so","resumption"],"f:RSLT+":["fa","then (result)","result"],"f:SUP+":["fa","so (extra emphasis)","supplemental"],"f:CAUS+":["fa","so that","cause"],"l:P+":["li","for / to","preposition"],"l:EMPH+":["la","surely","emphasis"],"l:PRP+":["li","in order to","purpose"],"l:IMPV+":["li","let (command)","command"],"bi+":["bi","with / by / in","preposition"],"ka+":["ka","like / as","preposition"],"ta+":["ta","by (oath)","oath preposition"],"sa+":["sa","will (future)","future"],"ya+":["yā","O!","vocative"],"ha+":["hā","behold / here","attention"],"A:INTG+":["a","is / do…? (question)","question"],"A:EQ+":["a","whether","equality"],"Al+":["al","the","definite article"]};
+const SUBJ = {"1S":"I","1P":"we","2MS":"you (one man)","2FS":"you (one woman)","2D":"you two","2MD":"you two (men)","2FD":"you two (women)","2MP":"you all (men or mixed)","2FP":"you all (women)","3MS":"he / it","3FS":"she / it","3D":"they two","3MD":"they two (men)","3FD":"they two (women)","3MP":"they all (men or mixed)","3FP":"they all (women)"};
+const OBJ = {"1S":"me / my","1P":"us / our","2MS":"you / your (one man)","2FS":"you / your (one woman)","2D":"you two / your","2MD":"you two / your","2FD":"you two / your","2MP":"you all / your (men or mixed)","2FP":"you all / your (women)","3MS":"him, it / his, its","3FS":"her, it / her, its","3D":"them two / their","3MD":"them two / their","3FD":"them two / their","3MP":"them / their (men or mixed)","3FP":"them / their (women)"};
+const PER = {1:"1st person",2:"2nd person",3:"3rd person"}, GEN = {M:"masculine",F:"feminine"}, NUM = {S:"singular",D:"dual (two)",P:"plural"};
+const TENSE = {PERF:"perfect – a completed action (usually past)",IMPF:"imperfect – ongoing, present or future",IMPV:"imperative – a command"};
+const TSHORT = {PERF:"past / done",IMPF:"present / future",IMPV:"command"};
+const CASE = {NOM:"nominative (-u) – usually the subject or predicate",ACC:"accusative (-a) – usually the object, or after inna",GEN:"genitive (-i) – after a preposition or as 'of …'"};
+const FORMS = {I:"basic meaning",II:"intensive or causative (make someone do)",III:"doing with / towards someone",IV:"causative (cause to happen)",V:"reflexive of II (do to oneself, gradually)",VI:"mutual (do to each other)",VII:"passive / reflexive (be done, give in)",VIII:"reflexive / effort (do for oneself)",IX:"colours and defects (become)",X:"seeking or considering (ask for, regard as)",XI:"colours (intense)",XII:"intensive"};
+const pgnRe = /^([123])?([MF])?([SDP])$/;
+function pgnText(c) { const m = pgnRe.exec(c); if (!m) return ""; return [PER[m[1]], GEN[m[2]], NUM[m[3]]].filter(Boolean).join(" "); }
+function featsOf(f) { return f ? f.split(" ") : []; }
+function formOf(fs) { const f = fs.find(x => /^\(([IVX]+)\)$/.test(x)); return f ? f.slice(1, -1) : "I"; }
+function segInfo(seg) {
+  const [tag, f, a] = seg, fs = featsOf(f);
+  if (fs.includes("PREFIX")) {
+    const p = fs.find(x => x.endsWith("+")); const d = PFX[p];
+    return {k: "prefix", a, t: d ? `${d[0]}- = “${d[1]}”` : (POS[tag] || tag), d: d ? d[2] + " prefix" : ""};
+  }
+  if (fs.includes("SUFFIX")) {
+    const p = fs.find(x => x.startsWith("PRON:"));
+    if (p) { const c = p.slice(5); return {k: "suffix", a, t: `attached pronoun = “${OBJ[c] || c}”`, d: pgnText(c)}; }
+    if (fs.includes("+n:EMPH")) return {k: "suffix", a, t: "emphatic nūn (surely / certainly)", d: ""};
+    if (fs.includes("+VOC")) return {k: "suffix", a, t: "vocative ending (O …!)", d: ""};
+    return {k: "suffix", a, t: POS[tag] || tag, d: f};
+  }
+  const out = [];
+  if (tag === "V") {
+    const asp = fs.find(x => TENSE[x]), pg = fs.find(x => pgnRe.test(x)), form = formOf(fs);
+    out.push(`Form ${form} verb (${FORMS[form] || ""})`);
+    if (asp) out.push(TENSE[asp]);
+    out.push(fs.includes("PASS") ? "passive voice – the subject is acted upon" : "active voice");
+    const md = fs.find(x => x.startsWith("MOOD:"));
+    if (md) out.push(md === "MOOD:SUBJ" ? "subjunctive mood (after an / lan / li: “that…, will not…”)" : "jussive mood (after lam / lā of prohibition / in a condition)");
+    if (pg) out.push(`subject: ${SUBJ[pg] || pg} — ${pgnText(pg)}`);
+    if (fs.includes("SP:kaAn")) out.push("kāna or one of its sisters (to be / become)");
+    if (fs.includes("SP:kaAd")) out.push("kāda or one of its sisters (almost / about to)");
+    return {k: "verb", a, t: out.shift(), d: out.join(" · "), asp, pg, pass: fs.includes("PASS")};
+  }
+  if (tag === "N" || tag === "ADJ" || tag === "PN") {
+    let kind = POS[tag];
+    if (fs.includes("PCPL")) kind = (fs.includes("PASS") ? "passive participle (one who is …ed)" : "active participle (one who does …)") + ` – Form ${formOf(fs)}`;
+    else if (fs.includes("VN")) kind = `verbal noun (the act of …) – Form ${formOf(fs)}`;
+    const g = fs.find(x => /^[MF]?[SDP]$|^[MF]$/.test(x)), cs = fs.find(x => CASE[x]);
+    if (g) { const m = /^([MF])?([SDP])?$/.exec(g); out.push([GEN[m[1]], NUM[m[2]]].filter(Boolean).join(" ")); }
+    if (cs) out.push(CASE[cs]);
+    if (fs.includes("INDEF")) out.push("indefinite (a / an)");
+    return {k: tag === "PN" ? "name" : "noun", a, t: kind, d: out.join(" · ")};
+  }
+  const pg = fs.find(x => pgnRe.test(x));
+  if (tag === "PRON" && pg) return {k: "pronoun", a, t: `pronoun “${SUBJ[pg] || pg}”`, d: pgnText(pg)};
+  if (pg) out.push(pgnText(pg));
+  if (fs.includes("SP:<in~")) out.push("inna or one of its sisters – the following noun is accusative");
+  return {k: "particle", a, t: POS[tag] || tag, d: out.join(" · ")};
+}
+function segsOf(word) { // label the verb's own subject ending (e.g. -ū "they") separately from object pronouns
+  let pg = null, used = false;
+  return word[6].map(sg => { const g = segInfo(sg); if (g.k === "verb") pg = g.pg;
+    const m = /PRON:(\S+)/.exec(sg[1]);
+    if (g.k === "suffix" && m && pg && !used && m[1] === pg) { used = true; return {k: "suffix", a: g.a, t: `subject ending = “${SUBJ[pg] || pg}”`, d: pgnText(pg) + " – shows who does the action"}; }
+    return g; });
+}
+function plain(word) { // one-line plain English headline
+  const segs = word[6].map(segInfo), v = segs.find(s => s.k === "verb");
+  if (v) return `${v.pg ? (SUBJ[v.pg] || v.pg) : "—"} · ${TSHORT[v.asp] || ""}${v.pass ? " (passive)" : ""} · ${v.t.split(" (")[0]}`;
+  const st = segs.find(s => !["prefix", "suffix"].includes(s.k)) || segs[0];
+  return [st.t.split(" – ")[0], st.d.split(" · ")[0]].filter(Boolean).join(" · ");
+}
+
+/* ---------- router & shell ---------- */
+let TAB = "read";
+const TABROOT = {read: "", words: "words", grammar: "grammar", cards: "cards"};
+document.querySelectorAll("#tabs button").forEach(b => b.onclick = () => { const t = b.dataset.t; location.hash = (TAB === t || t !== "read") ? TABROOT[t] : store.get("qw-last-read", ""); });
+function head(title, {back, sub, right, extra} = {}) {
+  return `<header><div class="wrap"><div class="hrow">${back ? `<button class="back" onclick="history.length>1?history.back():location.hash='${back}'">${BACK}Back</button>` : ""}<span class="sp"></span>${right || ""}</div><h1>${title}</h1>${sub ? `<div class="hsub">${sub}</div>` : ""}${extra || ""}</div></header>`;
+}
+const app = $("#app");
+async function route() {
+  closeSheet();
+  const h = decodeURIComponent(location.hash.slice(1)), p = h.split("/");
+  const tab = {"": "read", s: "read", settings: "read", about: "read", words: "words", root: "words", lemma: "words", grammar: "grammar", cards: "cards", deck: "cards", study: "cards"}[p[0]] || "read";
+  TAB = tab; store.set("qw-last-" + tab, h);
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.t === tab));
+  await idx();
+  try {
+    if (p[0] === "s") await viewSurah(+p[1], +p[2] || 0);
+    else if (p[0] === "settings") viewSettings();
+    else if (p[0] === "words") viewWords();
+    else if (p[0] === "root") await viewRoot(+p[1]);
+    else if (p[0] === "lemma") await viewLemma(+p[1]);
+    else if (p[0] === "grammar") await viewGrammar(p[1]);
+    else if (p[0] === "cards") viewCards(p[1] || "s");
+    else if (p[0] === "deck") await viewDeck(p[1], +p[2]);
+    else if (p[0] === "study") await viewStudy(p[1], +p[2], p[3]);
+    else viewSurahList();
+  } catch (e) { app.innerHTML = head("Not available offline", {back: "#"}) + `<div class="wrap"><div class="card">This part hasn’t been saved on your phone yet. Open the app once with internet and it will be stored for offline use.<p class="muted">${esc(e.message)}</p></div></div>`; }
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- Read: surah list ---------- */
+function viewSurahList() {
+  const q = store.get("qw-sq", "");
+  app.innerHTML = head("Quran Words", {right: `<button class="icon" onclick="location.hash='settings'" aria-label="Settings">${GEAR}</button>`, sub: "Word-by-word meaning, roots and grammar",
+    extra: `<div class="search">${SEARCH}<input id="q" placeholder="Surah name or number, or 2:255" value="${esc(q)}" autocomplete="off"></div>`}) + `<div class="wrap" id="list"></div>`;
+  const draw = () => {
+    const v = $("#q").value.trim(); store.set("qw-sq", v);
+    const m = /^(\d+)[:\s.](\d+)$/.exec(v);
+    if (m) { $("#list").innerHTML = `<div class="list" style="margin-top:12px"><button class="row" onclick="location.hash='s/${m[1]}/${m[2]}'"><div class="t"><div class="q">Go to verse ${esc(v)}</div></div>${CHEV}</button></div>`; return; }
+    const lv = latin(v), av = stripAr(v);
+    let html = "", lastJ = 0;
+    IDX.surahs.forEach((S, i) => {
+      const n = i + 1;
+      if (v && !(String(n) === v || lv && (latin(S[1]).includes(lv) || latin(S[2]).includes(lv) || skel(S[1]).includes(skel(v))) || av && stripAr(S[0]).includes(av))) return;
+      if (!v && S[5] !== lastJ) { if (html) html += "</div>"; html += `<div class="sec">Juz ${S[5]}</div><div class="list">`; lastJ = S[5]; }
+      html += `<button class="row" onclick="location.hash='s/${n}'"><span class="n">${n}</span><div class="t"><div class="q">${esc(S[1])} <span class="muted">· ${esc(S[2])}</span></div><div class="s">${S[6] ? esc(S[6].t) : ""}</div></div><span class="a">${esc(S[0])}</span></button>`;
+    });
+    $("#list").innerHTML = v ? `<div class="list" style="margin-top:12px">${html || '<div class="empty">No match</div>'}</div>` : html + "</div>";
+  };
+  $("#q").oninput = draw; draw();
+}
+
+/* ---------- Read: surah reader ---------- */
+let CUR = null;
+async function viewSurah(n, goto) {
+  const S = IDX.surahs[n - 1]; if (!S) return viewSurahList();
+  app.innerHTML = head(`${n}. ${esc(S[1])}`, {back: "#", sub: `${esc(S[2])} · ${S[3]} verses · ${S[4]}`, right: `<span class="ar" style="font-size:24px">${esc(S[0])}</span>`}) + `<div class="wrap" id="rd"><div class="empty">Loading…</div></div>`;
+  const d = await sur(n); CUR = {n, d, shown: 0};
+  const N = S[6];
+  let top = "";
+  if (N) top += `<div class="card"><div class="lbl">About this surah <span class="pill draft">Draft</span></div><h2>${esc(N.t)}</h2><div class="prose"><p>${esc(N.s)}</p></div>
+    <div class="lbl" style="margin-top:12px">Key verses</div><div class="chips">${N.k.map(k => `<button class="chip" onclick="jump('${k}')">${ref(...k.split(":").map(Number))}</button>`).join("")}</div>
+    <div class="actions"><a class="btn" href="#deck/s/${n}">Flashcards for this surah</a></div></div>`;
+  if (n !== 1 && n !== 9) top += `<div class="bism ar">بِسْمِ ٱللَّهِ ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ</div><div class="muted" style="text-align:center">${d.b && SET.tr ? esc(d.b.en) + " " : ""}[1]</div>${d.b && SET.kr ? `<div class="ur" style="text-align:center;font-size:17px">${esc(d.b.ur)}</div>` : ""}`;
+  $("#rd").innerHTML = top + `<div id="vv"></div><button class="more" id="more">Show more verses</button>`;
+  $("#more").onclick = () => renderMore(30);
+  renderMore(goto ? Math.max(goto + 5, 20) : 20);
+  if (goto) { const el = document.getElementById("v" + goto); if (el) { el.classList.add("hl"); setTimeout(() => el.scrollIntoView({block: "start"}), 50); } }
+}
+function jump(k) { const [s, v] = k.split(":").map(Number); if (CUR && CUR.n === s) { renderMore(Math.max(0, v + 5 - CUR.shown)); const el = document.getElementById("v" + v); document.querySelectorAll(".verse.hl").forEach(x => x.classList.remove("hl")); el.classList.add("hl"); el.scrollIntoView({block: "start", behavior: "smooth"}); } else location.hash = `s/${s}/${v}`; }
+function verseHTML(n, vi, V) {
+  const ws = V[2].map((w, wi) => `<button class="w" data-k="${n}:${vi}:${wi + 1}"><span class="wa">${esc(w[0])}</span>${SET.tl ? `<span class="wt">${esc(w[1])}</span>` : ""}${SET.en ? `<span class="we">${esc(w[2])}</span>` : ""}${SET.ur ? `<span class="wu">${esc(w[3])}</span>` : ""}</button>`).join("");
+  return `<div class="verse" id="v${vi}"><div class="vnum"><b>${ref(n, vi)}</b><span>Juz ${V[1]}</span></div><div class="words">${ws}</div>${SET.tr ? `<div class="vtr">${trHTML(V[0])}</div>` : ""}${SET.kr && V[3] ? `<div class="vtr ur" style="font-size:18px;text-align:right">${esc(V[3])}</div>` : ""}</div>`;
+}
+function renderMore(k) {
+  if (!CUR || k <= 0) return;
+  const {n, d} = CUR, end = Math.min(d.v.length, CUR.shown + k);
+  let h = ""; for (let i = CUR.shown; i < end; i++) h += verseHTML(n, i + 1, d.v[i]);
+  $("#vv").insertAdjacentHTML("beforeend", h); CUR.shown = end;
+  $("#more").style.display = end >= d.v.length ? "none" : "block";
+}
+// auto-load more when near bottom
+window.addEventListener("scroll", () => { if (CUR && $("#more") && $("#more").style.display !== "none" && innerHeight + scrollY > document.body.scrollHeight - 900) renderMore(20); }, {passive: true});
+document.addEventListener("click", e => { const b = e.target.closest(".w[data-k]"); if (b) { const [s, v, w] = b.dataset.k.split(":").map(Number); openWord(s, v, w, b); } });
+
+/* ---------- word sheet ---------- */
+function closeSheet() { $("#sheet").classList.remove("open"); $("#scrim").classList.remove("open"); document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); }
+$("#scrim").onclick = closeSheet;
+async function openWord(s, v, w, btn) {
+  const word = await wordAt(s, v, w); if (!word) return;
+  document.querySelectorAll(".w.sel").forEach(x => x.classList.remove("sel")); if (btn) btn.classList.add("sel");
+  const L = word[4] >= 0 ? IDX.lemmas[word[4]] : null, R = word[5] >= 0 ? IDX.roots[word[5]] : null;
+  const segs = segsOf(word);
+  $("#sheet").innerHTML = `<div class="grab"></div>
+    <div class="muted" style="text-align:center">${ref(s, v)} · word ${w}</div>
+    <div class="big ar">${esc(word[0])}</div>
+    <div style="text-align:center"><i class="muted">${esc(word[1])}</i></div>
+    <div class="card" style="margin-top:8px"><div class="lbl">Meaning</div><div style="font-size:19px;font-weight:600">${esc(word[2])}</div>${word[3] ? `<div class="ur" style="font-size:19px;text-align:right">${esc(word[3])}</div>` : ""}
+      <div class="plain">${esc(plain(word))}</div></div>
+    <div class="card"><div class="lbl">Grammar – piece by piece</div><div class="segs">${segs.map(g => `<div class="sg"><span class="ar">${esc(g.a)}</span><div><div class="k">${g.k}</div><div>${esc(g.t)}</div>${g.d ? `<div class="muted">${esc(g.d)}</div>` : ""}</div></div>`).join("")}</div>
+      <div class="muted" style="margin-top:10px">Arabic words are read right-to-left: prefix → stem → suffix.</div></div>
+    ${L || R ? `<div class="list">${L ? `<button class="row" onclick="location.hash='lemma/${word[4]}'"><div class="t"><div class="q">Dictionary word <span class="ar" style="font-size:22px">${esc(L[0])}</span></div><div class="s">${esc(L[5])} · ${fmt(L[4])}× in the Quran</div></div>${CHEV}</button>` : ""}
+      ${R ? `<button class="row" onclick="location.hash='root/${word[5]}'"><div class="t"><div class="q">Root <span class="ar" style="font-size:22px">${esc(R[0])}</span></div><div class="s">${R[2].length} related words · ${fmt(R[3])}× in the Quran</div></div>${CHEV}</button>` : ""}</div>` : ""}
+    <div class="actions"><button class="btn full" onclick="closeSheet()">Close</button></div>`;
+  $("#sheet").scrollTop = 0; $("#sheet").classList.add("open"); $("#scrim").classList.add("open");
+}
+
+/* ---------- Roots & dictionary ---------- */
+function lemmaRow(i) { const L = IDX.lemmas[i]; return `<button class="row" onclick="location.hash='lemma/${i}'"><div class="t"><div class="q">${esc(L[5] || "—")}</div><div class="s">${esc(L[7])} · ${esc(POS[L[3]] ? POS[L[3]].split(" (")[0] : L[3])} · ${fmt(L[4])}×</div></div><span class="a">${esc(L[0])}</span></button>`; }
+function rootRow(i) { const R = IDX.roots[i]; return `<button class="row" onclick="location.hash='root/${i}'"><div class="t"><div class="q">${esc(IDX.lemmas[R[2][0]][5].split(" · ")[0] || "")}</div><div class="s">${R[2].length} words · ${fmt(R[3])}× · ${esc(R[1])}</div></div><span class="a">${esc(R[0])}</span></button>`; }
+let SRCH = null;
+function buildSearch() {
+  if (SRCH) return SRCH;
+  SRCH = {lem: IDX.lemmas.map(L => [stripAr(L[0]), latin(L[7]), (L[5] + " ").toLowerCase(), L[6]]), root: IDX.roots.map(R => [stripAr(R[0]), R[1].toLowerCase()])};
+  return SRCH;
+}
+function viewWords() {
+  const q = store.get("qw-wq", ""), mode = store.get("qw-wm", "all");
+  app.innerHTML = head("Roots & Words", {sub: `${fmt(IDX.roots.length)} roots · ${fmt(IDX.lemmas.length)} dictionary words`,
+    extra: `<div class="search">${SEARCH}<input id="q" placeholder="Arabic, root (q w m), English, transliteration" value="${esc(q)}" autocomplete="off" autocapitalize="off"></div>
+    <div class="seg" id="wm"><button data-m="all">Most common</button><button data-m="roots">Roots A–Z</button></div>`}) + `<div class="wrap" id="res"></div>`;
+  const draw = () => {
+    const v = $("#q").value.trim(); store.set("qw-wq", v);
+    const m = store.get("qw-wm", "all"); document.querySelectorAll("#wm button").forEach(b => b.classList.toggle("on", b.dataset.m === m));
+    if (!v) {
+      if (m === "roots") { const ord = IDX.roots.map((r, i) => i).sort((a, b) => IDX.roots[a][0].localeCompare(IDX.roots[b][0], "ar")); $("#res").innerHTML = `<div class="sec">All roots</div><div class="list">${ord.slice(0, 1642).map(rootRow).join("")}</div>`; }
+      else { const ord = IDX.roots.map((r, i) => i).sort((a, b) => IDX.roots[b][3] - IDX.roots[a][3]); $("#res").innerHTML = `<div class="sec">Most frequent roots</div><div class="list">${ord.slice(0, 150).map(rootRow).join("")}</div><p class="muted" style="text-align:center">Search above to find any of the ${fmt(IDX.roots.length)} roots.</p>`; }
+      return;
+    }
+    const X = buildSearch(), isAr = /[؀-ۿ]/.test(v), av = stripAr(v), lv = v.toLowerCase(), tv = latin(v);
+    const rootQ = isAr ? av : (v.replace(/[\s-]/g, "").length <= 4 && /\s|-/.test(v) ? v.replace(/[\s-]/g, "") : null);
+    const roots = [], lems = [];
+    IDX.roots.forEach((R, i) => { if ((isAr && X.root[i][0] === av) || (rootQ && !isAr && X.root[i][1] === rootQ) || (!isAr && X.root[i][1] === v)) roots.push(i); });
+    IDX.lemmas.forEach((L, i) => {
+      const x = X.lem[i]; let sc = 0;
+      if (isAr) { if (x[0] === av) sc = 3; else if (x[0].startsWith(av)) sc = 2; else if (x[0].includes(av) || x[3].includes(v)) sc = 1; }
+      else { if (new RegExp("\\b" + lv.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\b").test(x[2])) sc = 3; else if (x[2].includes(lv)) sc = 2; else if (tv && x[1].startsWith(tv)) sc = 2; }
+      if (sc) lems.push([sc, L[4], i]);
+    });
+    lems.sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+    $("#res").innerHTML = (roots.length ? `<div class="sec">Roots</div><div class="list">${roots.map(rootRow).join("")}</div>` : "") +
+      (lems.length ? `<div class="sec">Words (${lems.length})</div><div class="list">${lems.slice(0, 120).map(x => lemmaRow(x[2])).join("")}</div>` : "") +
+      (!roots.length && !lems.length ? `<div class="empty">Nothing found. Try the root letters with spaces (e.g. “q w m” or “ق و م”), an English word, or Arabic.</div>` : "");
+  };
+  $("#q").oninput = draw; $("#wm").onclick = e => { const b = e.target.closest("button"); if (b) { store.set("qw-wm", b.dataset.m); $("#q").value = ""; draw(); } }; draw();
+}
+async function viewRoot(i) {
+  const R = IDX.roots[i];
+  app.innerHTML = head(`<span class="ar" style="font-size:40px;line-height:1.6;display:inline-block">${esc(R[0])}</span>`, {back: "#words", sub: `Root ${esc(R[1])} · ${R[2].length} words from this root · ${fmt(R[3])} times in the Quran`}) +
+    `<div class="wrap"><div class="actions"><a class="btn primary" href="#study/r/${i}/w">Study this root</a></div>
+    <div class="card prose"><p>All these words share the root letters <b class="ar" style="font-size:20px">${esc(R[0])}</b>. The root carries the core idea; patterns (forms) add meanings like “doer”, “place”, “cause to”.</p></div>
+    <div class="sec">Words from this root</div><div class="list">${R[2].map(lemmaRow).join("")}</div></div>`;
+}
+async function viewLemma(i) {
+  const L = IDX.lemmas[i], R = L[2] != null ? IDX.roots[L[2]] : null;
+  app.innerHTML = head(`<span class="ar" style="font-size:40px;line-height:1.6;display:inline-block">${esc(L[0])}</span>`, {back: "#words", sub: `${esc(L[7])} · ${esc(POS[L[3]] || L[3])}`}) +
+    `<div class="wrap"><div class="card"><div class="lbl">Meanings used in the Quran</div><div style="font-size:18px">${esc(L[5])}</div>${L[6] ? `<div class="ur" style="font-size:18px;text-align:right">${esc(L[6])}</div>` : ""}
+    <div class="muted" style="margin-top:6px">Appears ${fmt(L[4])} times. Meanings are the most common word-by-word glosses for this word.</div></div>
+    ${R ? `<div class="list"><button class="row" onclick="location.hash='root/${L[2]}'"><div class="t"><div class="q">Root <span class="ar" style="font-size:22px">${esc(R[0])}</span></div><div class="s">${R[2].length} related words</div></div>${CHEV}</button></div>` : ""}
+    <div class="sec">Every occurrence</div><div class="list" id="occ"></div><button class="more" id="omore">Show more</button></div>`;
+  const list = (await occ())[i]; let shown = 0;
+  const more = async () => {
+    const part = list.slice(shown, shown + 25); shown += part.length;
+    const html = await Promise.all(part.map(async n => {
+      const [s, v, w] = decode(n), d = await sur(s), V = d.v[v - 1];
+      const ar = V[2].map((x, k) => k === w - 1 ? `<mark>${esc(x[0])}</mark>` : esc(x[0])).join(" ");
+      return `<button class="occ" onclick="location.hash='s/${s}/${v}'"><div class="vnum"><b>${ref(s, v)}</b><span>${esc(IDX.surahs[s - 1][1])}</span></div><div class="ar">${ar}</div><div style="margin-top:4px"><b>${esc(V[2][w - 1][2])}</b> <span class="muted">— ${esc(plainTr(V[0]))}</span></div></button>`;
+    }));
+    $("#occ").insertAdjacentHTML("beforeend", html.join(""));
+    $("#omore").style.display = shown >= list.length ? "none" : "block";
+  };
+  $("#omore").onclick = more; await more();
+}
+
+/* ---------- Grammar lessons ---------- */
+const LESSONS = [
+ {id: "build", t: "How a Quranic word is built", h: `<p>Most Arabic words grow from a <b>root</b> of three letters that carries a core idea. For example <span class="ar">ق و م</span> (q-w-m) is about <i>standing</i>: <i>qāma</i> “he stood”, <i>qāʾim</i> “one standing”, <i>maqām</i> “a standing place”, <i>qawm</i> “a people (who stand together)”.</p><p>A single written word in the Quran is often several pieces glued together: <b>prefixes</b> (and, so, with, the…), a <b>stem</b> (the main word), and <b>suffixes</b> (attached pronouns like “them”, “your”). Example: <span class="ar">فَسَيَكْفِيكَهُمُ</span> = fa (so) + sa (will) + yakfī (He suffices) + ka (you) + hum (against them).</p><p>Tap any word in the reader to see its pieces.</p>`, ex: ["w:CONJ+", "PRON:3MP", "bi+"]},
+ {id: "pos", t: "Nouns, verbs and particles", h: `<p>Arabic grammar has three main word types:</p><ul><li><b>Noun (ism)</b> – people, things, ideas, adjectives, names, pronouns. In the corpus: N, PN, ADJ, PRON, DEM, REL.</li><li><b>Verb (fiʿl)</b> – an action or state with a built-in time and subject. Tag V.</li><li><b>Particle (ḥarf)</b> – small words that link or modify: prepositions, conjunctions, negation, questions.</li></ul><p>Of the Quran’s 77,429 words, about 19,000 contain a verb.</p>`, ex: ["N", "V", "P"]},
+ {id: "who", t: "Verbs: who is doing it?", h: `<p>An Arabic verb tells you its subject by its ending or prefix. Three things are marked: <b>person</b> (1st = I/we, 2nd = you, 3rd = he/she/they), <b>gender</b> (masculine / feminine) and <b>number</b> (singular, dual = two, plural).</p><p>Example: <span class="ar">قَامُوا</span> <i>qāmū</i> = “they (men or mixed group) stood” → 3rd person, masculine, plural, past.</p>
+   <table class="t"><tr><th>Code</th><th>Meaning</th><th>Past</th><th>Present</th></tr>
+   <tr><td>3MS</td><td>he</td><td class="ar">فَعَلَ</td><td class="ar">يَفْعَلُ</td></tr><tr><td>3FS</td><td>she</td><td class="ar">فَعَلَتْ</td><td class="ar">تَفْعَلُ</td></tr>
+   <tr><td>3MD</td><td>they two</td><td class="ar">فَعَلَا</td><td class="ar">يَفْعَلَانِ</td></tr><tr><td>3MP</td><td>they (m.)</td><td class="ar">فَعَلُوا</td><td class="ar">يَفْعَلُونَ</td></tr>
+   <tr><td>3FP</td><td>they (f.)</td><td class="ar">فَعَلْنَ</td><td class="ar">يَفْعَلْنَ</td></tr><tr><td>2MS</td><td>you (m.)</td><td class="ar">فَعَلْتَ</td><td class="ar">تَفْعَلُ</td></tr>
+   <tr><td>2FS</td><td>you (f.)</td><td class="ar">فَعَلْتِ</td><td class="ar">تَفْعَلِينَ</td></tr><tr><td>2MP</td><td>you all</td><td class="ar">فَعَلْتُمْ</td><td class="ar">تَفْعَلُونَ</td></tr>
+   <tr><td>1S</td><td>I</td><td class="ar">فَعَلْتُ</td><td class="ar">أَفْعَلُ</td></tr><tr><td>1P</td><td>we</td><td class="ar">فَعَلْنَا</td><td class="ar">نَفْعَلُ</td></tr></table>`, ex: ["3MP", "2MP", "1P", "3FS"]},
+ {id: "when", t: "Verbs: when? (perfect, imperfect, command)", h: `<p>Arabic verbs show <b>aspect</b> more than exact time:</p><ul><li><b>Perfect (PERF)</b> – a completed action, usually past: <i>qāla</i> “he said”. In descriptions of the Hereafter it can describe certain future events as already done.</li><li><b>Imperfect (IMPF)</b> – ongoing, habitual, present or future: <i>yaqūlu</i> “he says / will say”.</li><li><b>Imperative (IMPV)</b> – a command: <i>qul</i> “say!”.</li></ul>`, ex: ["PERF", "IMPF", "IMPV"]},
+ {id: "voice", t: "Active, passive and moods", h: `<p><b>Passive (PASS)</b>: the subject receives the action – <i>kutiba</i> “it was written / prescribed”.</p><p>The imperfect verb changes its ending (mood) after certain particles:</p><ul><li><b>Subjunctive (MOOD:SUBJ)</b> – after <i>an</i> (that), <i>lan</i> (will never), <i>li</i>/<i>kay</i> (so that).</li><li><b>Jussive (MOOD:JUS)</b> – after <i>lam</i> (did not), <i>lā</i> of prohibition (do not!), <i>li</i> of command (let…), and in “if…then” sentences.</li></ul>`, ex: ["PASS", "MOOD:SUBJ", "MOOD:JUS"]},
+ {id: "forms", t: "Verb forms I–X", h: `<p>Each root can be poured into patterns (“forms”) that shift the meaning:</p><table class="t"><tr><th>Form</th><th>Pattern</th><th>Typical meaning</th></tr>
+   <tr><td>I</td><td class="ar">فَعَلَ</td><td>basic meaning – <i>ʿalima</i> he knew</td></tr><tr><td>II</td><td class="ar">فَعَّلَ</td><td>intensive/causative – <i>ʿallama</i> he taught</td></tr>
+   <tr><td>III</td><td class="ar">فَاعَلَ</td><td>with someone – <i>jāhada</i> he strove (against)</td></tr><tr><td>IV</td><td class="ar">أَفْعَلَ</td><td>causative – <i>aslama</i> he submitted</td></tr>
+   <tr><td>V</td><td class="ar">تَفَعَّلَ</td><td>reflexive of II – <i>tadhakkara</i> he took heed</td></tr><tr><td>VI</td><td class="ar">تَفَاعَلَ</td><td>mutual – <i>taʿārafa</i> to know one another</td></tr>
+   <tr><td>VII</td><td class="ar">اِنْفَعَلَ</td><td>passive/reflexive – <i>inqalaba</i> he turned back</td></tr><tr><td>VIII</td><td class="ar">اِفْتَعَلَ</td><td>for oneself – <i>ihtadā</i> he was guided</td></tr>
+   <tr><td>IX</td><td class="ar">اِفْعَلَّ</td><td>colours – <i>iswadda</i> to become black</td></tr><tr><td>X</td><td class="ar">اِسْتَفْعَلَ</td><td>seeking – <i>istaghfara</i> he sought forgiveness</td></tr></table>`, ex: ["(II)", "(IV)", "(VIII)", "(X)"]},
+ {id: "nouns", t: "Nouns: gender, number, case, ‘the’", h: `<ul><li><b>Gender</b>: masculine (M) or feminine (F, often ending in ة).</li><li><b>Number</b>: singular (S), dual (D, “two”: -āni/-ayni), plural (P, sound -ūna/-īna/-āt or a broken plural).</li><li><b>Case</b> (the final vowel): <b>nominative</b> -u (subject), <b>accusative</b> -a (object, after <i>inna</i>), <b>genitive</b> -i (after a preposition, or “of…”).</li><li><b>Definite</b> with <i>al-</i> “the”; <b>indefinite</b> words end in -un/-an/-in (tanwīn) = “a / an”.</li></ul>`, ex: ["NOM", "ACC", "GEN", "Al+", "INDEF"]},
+ {id: "pcpl", t: "Participles and verbal nouns", h: `<p>Nouns made from verbs are everywhere in the Quran:</p><ul><li><b>Active participle</b> – the doer: <i>muʾmin</i> “a believer”, <i>kāfir</i> “a disbeliever”.</li><li><b>Passive participle</b> – the one acted upon: <i>maghḍūb</i> “those who earned anger”.</li><li><b>Verbal noun (VN)</b> – the action itself: <i>ṣabr</i> “patience”, <i>istighfār</i> “seeking forgiveness”.</li></ul>`, ex: ["PCPL", "VN"]},
+ {id: "pron", t: "Attached pronouns", h: `<p>Pronouns are often glued to the end of a word. On a noun they mean “my / your / his…”, on a verb or preposition “me / you / him…”.</p><table class="t"><tr><th></th><th>Ending</th><th>Meaning</th></tr><tr><td>1S</td><td class="ar">ـِي / ـنِي</td><td>my / me</td></tr><tr><td>1P</td><td class="ar">ـنَا</td><td>our / us</td></tr><tr><td>2MS</td><td class="ar">ـكَ</td><td>your / you</td></tr><tr><td>2MP</td><td class="ar">ـكُمْ</td><td>your / you (all)</td></tr><tr><td>3MS</td><td class="ar">ـهُ</td><td>his / him</td></tr><tr><td>3FS</td><td class="ar">ـهَا</td><td>her</td></tr><tr><td>3MP</td><td class="ar">ـهُمْ</td><td>their / them</td></tr></table>`, ex: ["PRON:1S", "PRON:2MP", "PRON:3MS", "PRON:3MP"]},
+ {id: "part", t: "Prefixes and common particles", h: `<table class="t"><tr><th>Piece</th><th>Meaning</th></tr><tr><td class="ar">وَ</td><td>and / by (oath) / while</td></tr><tr><td class="ar">فَ</td><td>so / then</td></tr><tr><td class="ar">بِ</td><td>with, by, in</td></tr><tr><td class="ar">لِ / لَ</td><td>for, to, in order to / surely</td></tr><tr><td class="ar">كَ</td><td>like</td></tr><tr><td class="ar">سَ</td><td>will</td></tr><tr><td class="ar">أَ</td><td>question: is…? do…?</td></tr><tr><td class="ar">لَا، مَا، لَمْ، لَنْ</td><td>not (lam = did not, lan = will never)</td></tr><tr><td class="ar">إِنَّ</td><td>indeed / truly</td></tr><tr><td class="ar">قَدْ</td><td>indeed / already</td></tr></table>`, ex: ["f:REM+", "l:P+", "sa+", "A:INTG+", "NEG", "CERT", "INL"]},
+ {id: "kana", t: "Kāna, inna and their sisters", h: `<p><b>Kāna</b> “was / is” and its sisters (became, remained, is not…) put their predicate in the <b>accusative</b>: <i>kāna Allāhu ʿalīman</i> “Allah is All-Knowing”.</p><p><b>Inna</b> “indeed” and its sisters (anna “that”, lākinna “but”, laʿalla “perhaps”, ka-anna “as if”) put the following noun in the <b>accusative</b>: <i>inna Allāha ghafūrun</i>.</p>`, ex: ["SP:kaAn", "SP:<in~"]},
+ {id: "tags", t: "All grammar tags (glossary)", h: `<table class="t">${Object.entries(POS).map(([k, v]) => `<tr><td><b>${k}</b></td><td>${v}</td></tr>`).join("")}</table>`, ex: []}
+];
+async function viewGrammar(id) {
+  if (!id) {
+    app.innerHTML = head("Grammar", {sub: "Learn the grammar behind every word"}) + `<div class="wrap"><div class="card prose"><p>Every one of the Quran’s 77,429 words is analysed in the reader: tap a word to see who, when, form and case in plain English.</p></div><div class="list">${LESSONS.map((L, i) => `<button class="row" onclick="location.hash='grammar/${L.id}'"><span class="n">${i + 1}</span><div class="t"><div class="q">${L.t}</div></div>${CHEV}</button>`).join("")}</div></div>`;
+    return;
+  }
+  const L = LESSONS.find(x => x.id === id) || LESSONS[0], ex = await examples();
+  app.innerHTML = head(L.t, {back: "#grammar"}) + `<div class="wrap"><div class="card prose">${L.h}</div>${L.ex.length ? `<div class="sec">Examples from the Quran</div><div class="list" id="exl"></div>` : ""}</div>`;
+  if (!L.ex.length) return;
+  const keys = [...new Set(L.ex.flatMap(t => (ex[t] || []).slice(0, 2)))];
+  const rows = await Promise.all(keys.map(async k => { const [s, v, w] = k.split(":").map(Number), W = await wordAt(s, v, w); return `<button class="row" onclick="openWord(${s},${v},${w})"><div class="t"><div class="q">${esc(W[2])}</div><div class="s">${esc(plain(W))} · ${ref(s, v)}</div></div><span class="a">${esc(W[0])}</span></button>`; }));
+  $("#exl").innerHTML = rows.join("");
+}
+
+/* ---------- Flashcards (spaced repetition) ---------- */
+const BOX = [0, 1, 3, 7, 16, 35, 90];
+const today = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5);
+let SRS = store.get("qw-srs", {});
+const due = k => !SRS[k] || SRS[k][1] <= today();
+const known = k => SRS[k] && SRS[k][0] >= 3;
+function grade(k, g) { const b = SRS[k] ? SRS[k][0] : 0, nb = g === 0 ? 0 : Math.min(BOX.length - 1, b + g); SRS[k] = [nb, today() + (g === 0 ? 0 : BOX[nb])]; store.set("qw-srs", SRS); }
+async function deckLemmas(type, id) {
+  if (type === "r") return IDX.roots[id][2].slice();
+  const O = await occ(), seen = new Map();
+  O.forEach((list, li) => { for (const n of list) { const [s, v] = decode(n); if (type === "s" ? s === id : juzOf(s, v) === id) { const pos = n; if (!seen.has(li) || seen.get(li) > pos) seen.set(li, pos); } } });
+  const ids = [...seen.entries()].sort((a, b) => a[1] - b[1]).map(x => x[0]); ids.first = seen; return ids;
+}
+function deckName(type, id) { return type === "s" ? `${id}. ${IDX.surahs[id - 1][1]}` : type === "j" ? `Juz ${id}` : `Root ${IDX.roots[id][0]}`; }
+function viewCards(mode) {
+  const box = Object.values(SRS), k = box.filter(x => x[0] >= 3).length, d = box.filter(x => x[1] <= today()).length;
+  app.innerHTML = head("Flashcards", {sub: `${fmt(k)} words known · ${fmt(d)} reviews due today`, extra: `<div class="seg" id="cm"><button data-m="s">By surah</button><button data-m="j">By juz</button></div>`}) + `<div class="wrap">
+    <div class="card prose"><p>Pick a surah or juz. Cards repeat on a schedule (1, 3, 7, 16, 35, 90 days) so words move into long-term memory. Study a single root from the <a href="#words" style="color:var(--accent)">Roots</a> tab.</p></div>
+    <div class="list">${mode === "j" ? Array.from({length: 30}, (_, i) => `<button class="row" onclick="location.hash='deck/j/${i + 1}'"><span class="n">${i + 1}</span><div class="t"><div class="q">Juz ${i + 1}</div><div class="s">Starts at ${ref(...IDX.juz[i].split(":").map(Number))} · ${esc(IDX.surahs[+IDX.juz[i].split(":")[0] - 1][1])}</div></div>${CHEV}</button>`).join("")
+      : IDX.surahs.map((S, i) => `<button class="row" onclick="location.hash='deck/s/${i + 1}'"><span class="n">${i + 1}</span><div class="t"><div class="q">${esc(S[1])}</div><div class="s">${esc(S[2])}</div></div><span class="a">${esc(S[0])}</span></button>`).join("")}</div></div>`;
+  document.querySelectorAll("#cm button").forEach(b => { b.classList.toggle("on", b.dataset.m === mode); b.onclick = () => location.hash = "cards/" + b.dataset.m; });
+}
+async function viewDeck(type, id) {
+  const lem = await deckLemmas(type, id), roots = [...new Set(lem.map(i => IDX.lemmas[i][2]).filter(x => x != null))];
+  const kw = lem.filter(i => known("w" + i)).length, dw = lem.filter(i => due("w" + i)).length, kr = roots.filter(i => known("r" + i)).length, dr = roots.filter(i => due("r" + i)).length;
+  const pct = (a, b) => b ? Math.round(100 * a / b) : 0;
+  app.innerHTML = head(esc(deckName(type, id)), {back: "#cards", sub: `${lem.length} different words · ${roots.length} roots`}) + `<div class="wrap">
+    <div class="list">
+      <a class="row" href="#study/${type}/${id}/w" style="color:inherit;text-decoration:none"><div class="t"><div class="q">Words → meaning</div><div class="s">${kw}/${lem.length} known · ${dw} new or due · in surah order</div><div class="bar"><i style="width:${pct(kw, lem.length)}%"></i></div></div>${CHEV}</a>
+      <a class="row" href="#study/${type}/${id}/wa" style="color:inherit;text-decoration:none"><div class="t"><div class="q">Go through all ${lem.length} words in order</div><div class="s">Every word from start to end, ignoring the schedule</div></div>${CHEV}</a>
+      ${type !== "r" ? `<a class="row" href="#study/${type}/${id}/r" style="color:inherit;text-decoration:none"><div class="t"><div class="q">Roots → family of words</div><div class="s">${kr}/${roots.length} known · ${dr} due</div><div class="bar"><i style="width:${pct(kr, roots.length)}%"></i></div></div>${CHEV}</a>` : ""}
+      ${type !== "r" ? `<a class="row" href="#study/${type}/${id}/g" style="color:inherit;text-decoration:none"><div class="t"><div class="q">Grammar quiz</div><div class="s">Who is doing it, and when? (verbs in this ${type === "s" ? "surah" : "juz"})</div></div>${CHEV}</a>` : ""}
+    </div>
+    <div class="sec">All ${lem.length} words in this deck (order of appearance)</div><div class="list">${lem.map(lemmaRow).join("")}</div></div>`;
+}
+let SES = null;
+async function viewStudy(type, id, mode) {
+  const back = type === "r" ? `#root/${id}` : `#deck/${type}/${id}`;
+  if (mode === "g") return grammarQuiz(type, id, back);
+  const lem = await deckLemmas(type, id), all = mode[1] === "a";
+  const items = mode[0] === "r" ? [...new Set(lem.map(i => IDX.lemmas[i][2]).filter(x => x != null))].map(i => "r" + i) : lem.map(i => "w" + i);
+  // in order of appearance: new words and words due for review; "all" mode goes through every word
+  SES = {q: all ? items.slice() : items.filter(k => !SRS[k] || due(k)).slice(0, 20), i: 0, back, type, id, mode, first: lem.first, total: items.length};
+  if (!SES.q.length) { app.innerHTML = head("All done", {back}) + `<div class="wrap"><div class="card prose"><p>Nothing is due in <b>${esc(deckName(type, +id))}</b> right now. Come back tomorrow, or go through every card in order:</p></div><a class="btn primary full" href="#study/${type}/${id}/${mode[0]}a">Go through all ${items.length} cards</a></div>`; return; }
+  showCard();
+}
+async function firstOcc(li) { // first place this word appears inside the current deck (else anywhere)
+  if (SES && SES.first && SES.first.has(li)) return decode(SES.first.get(li));
+  const list = (await occ())[li], t = SES && SES.type, id = SES && +SES.id;
+  const hit = list.find(n => { const [s, v] = decode(n); return t === "s" ? s === id : t === "j" ? juzOf(s, v) === id : true; }) || list[0];
+  return decode(hit);
+}
+async function grammarBox(li) {
+  const [s, v, w] = await firstOcc(li), W = await wordAt(s, v, w), segs = segsOf(W);
+  const stem = segs.find(g => !["prefix", "suffix"].includes(g.k)) || segs[0];
+  return `<div class="card" style="text-align:left;margin:12px 0 0;background:var(--fill)"><div class="lbl">Grammar</div>
+    <div><b>${esc(stem.t)}</b>${stem.d ? `<div class="muted">${esc(stem.d)}</div>` : ""}</div>
+    <div class="lbl" style="margin-top:10px">As it appears in ${ref(s, v)}</div>
+    <div style="display:flex;align-items:center;gap:10px;justify-content:space-between"><div><b>${esc(W[2])}</b><div class="muted">${esc(W[1])}</div></div><span class="ar" style="font-size:30px">${esc(W[0])}</span></div>
+    ${segs.length > 1 ? `<div class="segs" style="margin-top:8px">${segs.map(g => `<div class="sg"><span class="ar">${esc(g.a)}</span><div><div class="k">${g.k}</div><div>${esc(g.t)}</div>${g.d && g !== stem ? `<div class="muted">${esc(g.d)}</div>` : ""}</div></div>`).join("")}</div>` : `<div class="muted" style="margin-top:6px">No prefix or suffix — just the stem.</div>`}</div>`;
+}
+function cardBack(k) {
+  if (k[0] === "w") { const L = IDX.lemmas[+k.slice(1)], R = L[2] != null ? IDX.roots[L[2]] : null; return `<div style="font-size:21px;font-weight:600">${esc(L[5])}</div>${L[6] ? `<div class="ur" style="font-size:20px">${esc(L[6])}</div>` : ""}<div class="muted">${esc(L[7])} · ${esc((POS[L[3]] || L[3]).split(" (")[0])} · ${fmt(L[4])}× in Quran${R ? ` · root <span class="ar" style="font-size:18px">${esc(R[0])}</span>` : ""}</div><div id="gbox"></div>`; }
+  const R = IDX.roots[+k.slice(1)]; return `<div class="list" style="width:100%;text-align:left">${R[2].slice(0, 6).map(i => { const L = IDX.lemmas[i]; return `<div class="row"><div class="t"><div class="q">${esc(L[5].split(" · ")[0])}</div><div class="s">${esc(L[7])} · ${L[4]}×</div></div><span class="a">${esc(L[0])}</span></div>`; }).join("")}</div>${R[2].length > 6 ? `<div class="muted">+${R[2].length - 6} more words</div>` : ""}`;
+}
+async function showCard() {
+  const s = SES; if (s.i >= s.q.length) { app.innerHTML = head("Session complete", {back: s.back}) + `<div class="wrap"><div class="card prose"><p>You reviewed ${s.q.length} cards. Well done — mā shāʾ Allāh!</p></div><a class="btn primary full" href="${s.back}">Back to deck</a></div>`; return; }
+  const k = s.q[s.i]; let front = k[0] === "w" ? IDX.lemmas[+k.slice(1)][0] : IDX.roots[+k.slice(1)][0], where = "";
+  if (k[0] === "w" && s.type !== "r") {
+    try { const [a, b, c] = await firstOcc(+k.slice(1)), W = await wordAt(a, b, c);
+      if (SES !== s) return;
+      where = `<div class="muted">as written in ${ref(a, b)}${stripAr(W[0]) !== stripAr(front) ? ` · dictionary form <span class="ar" style="font-size:20px">${esc(front)}</span>` : ""}</div>`; front = W[0];
+    } catch (e) {}
+  }
+  app.innerHTML = head(`${s.i + 1} / ${s.q.length}`, {back: s.back, sub: esc(deckName(s.type, +s.id)) + (k[0] === "r" ? " · roots" : " · words") + (s.mode[1] === "a" ? " · all in order" : "")}) + `<div class="wrap">
+    <div class="bar"><i style="width:${100 * s.i / s.q.length}%"></i></div>
+    <div class="card flash" id="fc"><div class="ar">${esc(front)}</div>${where}<div class="muted" id="hint">${k[0] === "r" ? "What idea does this root carry? Tap to reveal" : "What does it mean? Tap to reveal"}</div><div id="bk" style="display:none;width:100%"></div></div>
+    <div class="grade" id="gr" style="visibility:hidden"><button class="g0" data-g="0">Again</button><button class="g1" data-g="1">Good</button><button class="g2" data-g="2">Easy</button></div></div>`;
+  $("#fc").onclick = () => { if ($("#bk").style.display === "block") return; $("#bk").innerHTML = cardBack(k); if (k[0] === "w") grammarBox(+k.slice(1)).then(h => { const g = $("#gbox"); if (g) g.innerHTML = h; }).catch(() => {}); $("#bk").style.display = "block"; $("#hint").style.display = "none"; $("#gr").style.visibility = "visible"; };
+  $("#gr").onclick = e => { const b = e.target.closest("button"); if (!b) return; const g = +b.dataset.g; grade(k, g); if (g === 0) s.q.push(k); s.i++; showCard(); };
+}
+async function grammarQuiz(type, id, back) {
+  app.innerHTML = head("Grammar quiz", {back}) + `<div class="wrap"><div class="empty">Loading…</div></div>`;
+  const surs = type === "s" ? [id] : [...new Set(IDX.surahs.map((S, i) => i + 1).filter(n => { const a = juzOf(n, 1), b = juzOf(n, IDX.surahs[n - 1][3]); return a <= id && b >= id; }))];
+  const pool = [];
+  for (const n of surs) { const d = await sur(n); d.v.forEach((V, vi) => { if (type === "j" && juzOf(n, vi + 1) !== id) return; V[2].forEach((W, wi) => { const vs = W[6].map(segInfo).find(x => x.k === "verb"); if (vs && vs.pg && vs.asp) pool.push([n, vi + 1, wi + 1, W, vs]); }); }); }
+  if (!pool.length) { app.innerHTML = head("Grammar quiz", {back}) + `<div class="wrap"><div class="empty">No verbs found here.</div></div>`; return; }
+  const Q = pool.sort(() => Math.random() - .5).slice(0, 10); let i = 0, score = 0;
+  const codes = Object.keys(SUBJ), asps = ["PERF", "IMPF", "IMPV"];
+  const label = (pg, asp) => `${SUBJ[pg]} · ${TSHORT[asp]}`;
+  const ask = () => {
+    if (i >= Q.length) { app.innerHTML = head("Quiz complete", {back}) + `<div class="wrap"><div class="card" style="text-align:center"><div style="font-size:40px;font-weight:700">${score} / ${Q.length}</div><div class="muted">correct</div></div><button class="btn primary full" onclick="route()">Try another 10</button></div>`; return; }
+    const [s, v, w, W, vs] = Q[i], right = label(vs.pg, vs.asp), opts = new Set([right]);
+    while (opts.size < 4) { const pg = Math.random() < .5 ? vs.pg : codes[Math.floor(Math.random() * codes.length)], a = Math.random() < .5 ? vs.asp : asps[Math.floor(Math.random() * 3)]; opts.add(label(pg, a)); }
+    const list = [...opts].sort(() => Math.random() - .5);
+    app.innerHTML = head(`Question ${i + 1} / ${Q.length}`, {back, sub: `Score ${score}`}) + `<div class="wrap"><div class="card" style="text-align:center"><div class="big ar">${esc(W[0])}</div><div class="muted">${esc(W[1])} · ${ref(s, v)}</div><div style="margin-top:8px">Who is doing it, and when?</div></div>
+      <div class="opts" id="op">${list.map(o => `<button>${esc(o)}</button>`).join("")}</div><div id="ex"></div></div>`;
+    $("#op").onclick = e => { const b = e.target.closest("button"); if (!b || $("#op").dataset.done) return; $("#op").dataset.done = 1;
+      const ok = b.textContent === right; if (ok) score++; b.classList.add(ok ? "right" : "wrong"); [...$("#op").children].forEach(x => { if (x.textContent === right) x.classList.add("right"); });
+      $("#ex").innerHTML = `<div class="card"><div class="lbl">${ok ? "Correct" : "Answer"}</div><div><b>${esc(W[2])}</b></div><div class="muted">${esc(vs.t)} · ${esc(vs.d)}</div></div><button class="btn primary full" id="nx">Next</button>`;
+      $("#nx").onclick = () => { i++; ask(); }; };
+  };
+  ask();
+}
+
+/* ---------- Settings & about ---------- */
+function viewSettings() {
+  const t = (k, l, s) => `<label class="tog"><span>${l}${s ? `<div class="muted">${s}</div>` : ""}</span><input type="checkbox" data-k="${k}" ${SET[k] ? "checked" : ""}></label>`;
+  app.innerHTML = head("Settings", {back: "#"}) + `<div class="wrap">
+    <div class="sec">Reader</div><div class="list">${t("en", "English word meanings")}${t("ur", "Urdu word meanings")}${t("tl", "Transliteration")}${t("tr", "English translation", "Maulawi Sher Ali")}${t("kr", "Urdu translation", "Hazrat Mirza Tahir Ahmad (rh)")}
+      <label class="tog"><span>Arabic size</span><input type="range" min="0.8" max="1.6" step="0.1" value="${SET.size}" id="sz" style="width:150px;accent-color:var(--accent)"></label></div>
+    <div class="sec">Offline</div><div class="card"><div id="off">Checking…</div><button class="btn" id="dl" style="margin-top:8px">Save all surahs for offline use</button></div>
+    <div class="sec">Progress</div><div class="card"><div class="muted">${Object.keys(SRS).length} flashcards studied.</div><button class="btn" style="color:var(--bad);margin-top:8px" onclick="if(confirm('Reset all flashcard progress?')){SRS={};store.set('qw-srs',{});viewSettings()}">Reset flashcard progress</button></div>
+    <div class="sec">Verse numbers</div><div class="card prose"><p><b>2:6 [7]</b> – the first number is the standard numbering used by the Quranic Arabic Corpus and most apps; the number in brackets is the numbering used in Ahmadiyya editions, which count Bismillah as verse 1 of each surah (except Al-Fatiha, where it already is, and At-Tawba, which has none).</p></div>
+    <div class="sec">Sources & licences</div><div class="card prose" style="font-size:15px">
+      <p><b>Grammar, roots and lemmas:</b> Quranic Arabic Corpus (morphology v0.4) © Kais Dukes, GNU GPL — <a href="https://corpus.quran.com" style="color:var(--accent)">corpus.quran.com</a>. Used unchanged; plain-English explanations are generated from its tags.</p>
+      <p><b>Arabic text:</b> Tanzil Quran Text (Uthmani), CC BY-ND — <a href="https://tanzil.net" style="color:var(--accent)">tanzil.net</a>, via quran.com.</p>
+      <p><b>Word-by-word English & Urdu, transliteration:</b> Quran.com (Quran Foundation) API.</p>
+      <p><b>Verse translations:</b> English by Maulawi Sher Ali; Urdu by Hazrat Mirza Tahir Ahmad, Khalifatul Masih IV (rh) — from your “Holy Quran 5.2” text file. Islam International Publications.</p>
+      <p><b>Font:</b> Amiri Quran (SIL Open Font Licence).</p>
+      <p><b>Surah summaries</b> are drafts written with AI help and marked “Draft” — please verify before teaching from them.</p></div></div>`;
+  document.querySelectorAll(".tog input[type=checkbox]").forEach(c => c.onchange = () => { SET[c.dataset.k] = c.checked; saveSet(); });
+  $("#sz").oninput = e => { SET.size = +e.target.value; saveSet(); };
+  const check = async () => { if (!("caches" in window)) { $("#off").textContent = "Offline storage not available in this browser."; return 0; } let c = 0; for (let n = 1; n <= 114; n++) if (await caches.match("data/s/" + n + ".json")) c++; $("#off").textContent = `${c} of 114 surahs saved on this phone.`; return c; };
+  check();
+  $("#dl").onclick = async () => { $("#dl").disabled = true; for (let n = 1; n <= 114; n++) { try { await fetch("data/s/" + n + ".json"); } catch (e) {} $("#off").textContent = `Saving… ${n} / 114`; } await check(); $("#dl").disabled = false; };
+}
+
+/* ---------- start ---------- */
+route();
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").then(() => {
+  // quietly fetch all surahs once so the whole app works offline
+  if (!store.get("qw-pre", 0) && navigator.onLine) setTimeout(async () => { for (let n = 1; n <= 114; n++) { try { await fetch("data/s/" + n + ".json"); } catch (e) { return; } } store.set("qw-pre", 1); }, 4000);
+}).catch(() => {});
+</script>
+</body>
+</html>
